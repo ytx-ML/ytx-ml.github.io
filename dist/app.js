@@ -138,7 +138,7 @@
   };
 
   const renderNews = () => {
-    const items = data.news || [];
+    const items = [...(data.news || [])].sort((a, b) => b.date.localeCompare(a.date));
     document.querySelector('#news').hidden = !items.length;
     document.querySelector('nav a[href="#news"]').hidden = !items.length;
     document.querySelector('#news-list').innerHTML = items.map((item) => {
@@ -146,7 +146,8 @@
       const itemIcon = item.kind === 'paper' ? '🎉' : item.kind === 'award' ? '🏅' : '';
       const text = (itemIcon ? '<span class="news-icon" aria-hidden="true">' + itemIcon + '</span> ' : '') + escapeHtml(item.text);
       const content = url ? '<a href="' + escapeHtml(url) + '"' + externalAttrs(url) + '>' + text + '</a>' : text;
-      return '<article class="news-item"><time datetime="' + escapeHtml(String(item.date || '').replaceAll('.', '-')) + '">' + escapeHtml(item.date) + '</time><p>' + content + '</p></article>';
+      const date = String(item.date || '');
+      return '<article class="news-item"><time datetime="' + escapeHtml(date.replaceAll('.', '-')) + '">' + escapeHtml(date.slice(0, 7)) + '</time><p>' + content + '</p></article>';
     }).join('');
   };
 
@@ -163,6 +164,8 @@
   };
 
   const setupFilters = () => {
+    const types = new Set((data.publications || []).map((paper) => paper.type));
+    document.querySelector('.publication-filters').hidden = types.size < 2;
     document.querySelectorAll('.filter-button').forEach((button) => {
       button.addEventListener('click', () => {
         document.querySelectorAll('.filter-button').forEach((item) => {
